@@ -1,0 +1,19 @@
+configuration {
+    modi: "drun,run,window";
+    show-icons: true;
+    display-drun: "Apps";
+    display-run: "Run";
+    display-window: "Windows";
+    drun-display-format: "{name}";
+    font: "JetBrains Mono 11";
+    terminal: "kitty";
+    matching: "fuzzy";
+    sort: true;
+    sorting-method: "fzf";
+    disable-history: false;
+    sidebar-mode: false;
+    click-to-exit: true;
+    hover-select: false;
+}
+
+@theme "~/.config/herbstluftwm/state/rofi-theme.rasi"

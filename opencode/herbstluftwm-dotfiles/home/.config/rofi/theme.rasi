@@ -1,0 +1,108 @@
+/* Fallback/default rofi theme (dark gray + red). Runtime theme uses state/rofi-theme.rasi. */
+* {
+    bg: #1a1c1fee;
+    bg-alt: #24272bf2;
+    bg-selected: #c24a4add;
+    fg: #d6d3ce;
+    fg-dim: #a8a49e;
+    fg-selected: #141618;
+    border-color: #3a3e43;
+    accent: #c24a4a;
+    urgent: #d96a6a;
+    background-color: transparent;
+    text-color: @fg;
+    border: 0;
+    margin: 0;
+    padding: 0;
+    spacing: 0;
+}
+
+window {
+    location: center;
+    anchor: center;
+    width: 34%;
+    background-color: @bg;
+    border: 2px;
+    border-color: @accent;
+    border-radius: 0px;
+    padding: 10px;
+}
+
+mainbox {
+    background-color: transparent;
+    children: [inputbar, message, listview];
+    spacing: 8px;
+}
+
+inputbar {
+    background-color: @bg-alt;
+    text-color: @fg;
+    border: 1px;
+    border-color: @border-color;
+    border-radius: 0px;
+    padding: 10px;
+    children: [prompt, entry];
+}
+
+prompt {
+    background-color: transparent;
+    text-color: @accent;
+    padding: 0 10px 0 0;
+}
+
+entry {
+    background-color: transparent;
+    text-color: @fg;
+    placeholder: "Search...";
+    placeholder-color: @fg-dim;
+}
+
+listview {
+    background-color: transparent;
+    lines: 10;
+    columns: 1;
+    fixed-height: false;
+    scrollbar: false;
+    spacing: 2px;
+}
+
+element {
+    background-color: transparent;
+    text-color: @fg;
+    padding: 8px 10px;
+    border-radius: 0px;
+}
+
+element normal.normal {
+    background-color: transparent;
+    text-color: @fg;
+}
+
+element selected.normal {
+    background-color: @bg-selected;
+    text-color: @fg-selected;
+}
+
+element alternate.normal {
+    background-color: transparent;
+    text-color: @fg;
+}
+
+element-text {
+    background-color: transparent;
+    text-color: inherit;
+    highlight: inherit;
+}
+
+element-icon {
+    background-color: transparent;
+    size: 1.0em;
+    padding: 0 8px 0 0;
+}
+
+message {
+    background-color: @bg-alt;
+    border: 1px;
+    border-color: @border-color;
+    padding: 8px;
+}

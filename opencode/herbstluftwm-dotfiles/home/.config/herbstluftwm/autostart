@@ -1,0 +1,172 @@
+#!/usr/bin/env bash
+# herbstluftwm autostart - ThinkPad T14 Gen 2 (X11)
+
+hc() { herbstclient "$@"; }
+
+hc emit_hook reload
+
+# Reset
+hc keyunbind --all
+hc mouseunbind --all
+hc unrule -F
+
+Mod=Mod4
+CFG="$HOME/.config/herbstluftwm"
+
+# Core keybinds
+hc keybind $Mod-t spawn kitty
+hc keybind $Mod-space spawn rofi -show drun -show-icons
+hc keybind $Mod-q close
+hc keybind $Mod-Alt-r reload
+hc keybind $Mod-Shift-Escape spawn "$CFG/scripts/lock.sh"
+
+# Focus movement
+hc keybind $Mod-Left  focus left
+hc keybind $Mod-Down  focus down
+hc keybind $Mod-Up    focus up
+hc keybind $Mod-Right focus right
+
+# Split frames
+hc keybind $Mod-k split bottom 0.5
+hc keybind $Mod-l split right 0.5
+
+# Move window into frame
+hc keybind $Mod-Shift-k shift down
+hc keybind $Mod-Shift-l shift right
+
+# Close frame and consume by neighbors
+hc keybind $Mod-Escape remove
+
+# Resize frame by a little
+resizestep=0.02
+hc keybind $Mod-Control-i resize up    +$resizestep
+hc keybind $Mod-Control-j resize down  +$resizestep
+hc keybind $Mod-Control-k resize left  +$resizestep
+hc keybind $Mod-Control-l resize right +$resizestep
+
+# Layout / window state
+hc keybind $Mod-Shift-Return fullscreen toggle
+hc keybind $Mod-Shift-f floating toggle
+hc keybind $Mod-Shift-Tab cycle_layout +1
+
+# Layout save/load (Right Alt; Mod5 variants included for AltGr layouts)
+hc keybind $Mod-Shift-Mod1-Return spawn "$CFG/scripts/layout-save.sh"
+hc keybind $Mod-Mod1-Return       spawn "$CFG/scripts/layout-load.sh"
+hc keybind $Mod-Shift-Mod5-Return spawn "$CFG/scripts/layout-save.sh"
+hc keybind $Mod-Mod5-Return       spawn "$CFG/scripts/layout-load.sh"
+
+# Screenshot
+hc keybind Print spawn flameshot gui
+
+# Control / notifications
+hc keybind $Mod-c spawn "$CFG/scripts/control-center.sh"
+hc keybind $Mod-n spawn "$CFG/scripts/notification-menu.sh"
+
+# Theme mode hotkeys
+hc keybind $Mod-Alt-d spawn "$CFG/scripts/theme.sh" set dark
+hc keybind $Mod-Alt-l spawn "$CFG/scripts/theme.sh" set light
+hc keybind $Mod-Alt-a spawn "$CFG/scripts/theme.sh" set auto
+
+# Transparency toggle
+hc keybind $Mod-Alt-t spawn "$CFG/scripts/toggle-picom.sh"
+
+# Audio (PipeWire/wpctl with fallbacks)
+hc keybind XF86AudioRaiseVolume spawn "$CFG/scripts/volume.sh" up
+hc keybind XF86AudioLowerVolume spawn "$CFG/scripts/volume.sh" down
+hc keybind XF86AudioMute        spawn "$CFG/scripts/volume.sh" mute
+hc keybind XF86AudioMicMute     spawn "$CFG/scripts/volume.sh" mic-mute
+
+# Brightness
+hc keybind XF86MonBrightnessUp   spawn "$CFG/scripts/brightness.sh" up
+hc keybind XF86MonBrightnessDown spawn "$CFG/scripts/brightness.sh" down
+
+# Optical eject (safe fallback; no built-in drive on this model)
+hc keybind XF86Eject spawn "$CFG/scripts/eject.sh"
+
+# Tags / workspaces
+tag_names=(1 2 3 4 5 6 7 8 9)
+hc rename default "${tag_names[0]}" 2>/dev/null || true
+for i in "${!tag_names[@]}"; do
+  hc add "${tag_names[$i]}" 2>/dev/null || true
+  key="${tag_names[$i]}"
+  hc keybind "$Mod-$key"       use_index "$i"
+  hc keybind "$Mod-Shift-$key" move_index "$i"
+done
+
+# Mouse
+hc mousebind $Mod-Button1 move
+hc mousebind $Mod-Button2 zoom
+hc mousebind $Mod-Button3 resize
+
+# Appearance / behavior (sharp geometry, no rounding)
+hc attr theme.tiling.reset 1
+hc attr theme.floating.reset 1
+
+hc set frame_border_width 2
+hc set frame_border_active_color '#c24a4a'
+hc set frame_border_normal_color '#24272b'
+hc set frame_bg_normal_color '#141618'
+hc set frame_bg_active_color '#2d3136'
+hc set frame_bg_transparent on
+hc set frame_transparent_width 0
+hc set frame_gap 8
+hc set frame_padding 0
+hc set frame_active_opacity 100
+hc set frame_normal_opacity 100
+
+hc set window_gap 8
+hc set smart_window_surroundings off
+hc set smart_frame_surroundings off
+hc set mouse_recenter_gap 0
+hc set focus_follows_mouse 0
+hc set always_show_frame off
+hc set default_frame_layout 0
+
+hc attr theme.border_width 2
+hc attr theme.active.color '#c24a4a'
+hc attr theme.normal.color '#3a3e43'
+hc attr theme.urgent.color '#d96a6a'
+hc attr theme.inner_width 0
+hc attr theme.outer_width 0
+hc attr theme.active.inner_color '#24272b'
+hc attr theme.normal.inner_color '#141618'
+hc attr theme.urgent.inner_color '#d96a6a'
+hc attr theme.active.outer_color '#c24a4a'
+hc attr theme.normal.outer_color '#3a3e43'
+hc attr theme.floating.border_width 2
+hc attr theme.floating.outer_width 0
+hc attr theme.floating.inner_width 0
+hc attr theme.floating.active.color '#d06060'
+hc attr theme.floating.normal.color '#3a3e43'
+hc attr theme.floating.urgent.color '#d96a6a'
+hc attr theme.background_color '#141618'
+hc attr theme.title_height 0
+hc attr theme.padding_top 0
+
+# Rules
+hc rule focus=on
+hc rule floatplacement=smart
+hc rule windowtype~'_NET_WM_WINDOW_TYPE_(DIALOG|UTILITY|SPLASH)' floating=on
+hc rule windowtype='_NET_WM_WINDOW_TYPE_DIALOG' focus=on
+hc rule windowtype~'_NET_WM_WINDOW_TYPE_(NOTIFICATION|DOCK|DESKTOP)' manage=off
+hc rule fixedsize floating=on
+hc rule class='Pavucontrol' floating=on
+hc rule class='Nm-connection-editor' floating=on
+hc rule class='Blueman-manager' floating=on
+hc rule class='Lxappearance' floating=on
+hc rule title='Control Center' floating=on focus=on
+
+hc detect_monitors
+
+# Autostart (minimal)
+pkill -f "theme-sync.sh daemon" >/dev/null 2>&1 || true
+
+if ! pgrep -x picom >/dev/null 2>&1; then
+  picom --config "$HOME/.config/picom/picom.conf" >/dev/null 2>&1 &
+fi
+
+"$CFG/scripts/theme.sh" set auto >/dev/null 2>&1 || true
+"$CFG/scripts/theme-sync.sh" daemon >/dev/null 2>&1 &
+
+# Ensure panel is up (theme.sh also launches it; launch script is idempotent)
+"$HOME/.config/polybar/launch.sh" >/dev/null 2>&1 || true
